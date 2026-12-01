@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in runpodkit behaves differently than documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for the report. **Never paste your API key**, and strip `env` and any IDs you care about from pod JSON."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: runpodkit version
+      placeholder: output of `runpodkit version`
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python / Bash / OS
+      placeholder: e.g. Python 3.12, Bash 5.2, Ubuntu 24.04
+  - type: textarea
+    id: response
+    attributes:
+      label: Redacted API response (if relevant)
+      render: json

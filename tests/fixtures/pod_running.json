@@ -1,0 +1,84 @@
+{
+  "actions": [
+    "stop",
+    "restart",
+    "terminate"
+  ],
+  "args": "",
+  "cloud": "SECURE",
+  "cost": 0.27,
+  "createdAt": "2026-11-28T17:11:01.969Z",
+  "cudaVersion": "13.2",
+  "dataCenterId": "EU-SE-1",
+  "disk": 30,
+  "globalNetworking": {
+    "enabled": false
+  },
+  "gpu": {
+    "count": 1,
+    "id": "NVIDIA RTX A5000",
+    "memory": 50,
+    "vcpuCount": 9
+  },
+  "id": "examplepod0001",
+  "image": "runpod/pytorch:2.2.0-py3.10-cuda12.1.1-devel-ubuntu22.04",
+  "locked": false,
+  "mounts": {
+    "persistent": {
+      "path": "/workspace",
+      "size": 10
+    }
+  },
+  "name": "example-pod",
+  "ports": [
+    "22/tcp"
+  ],
+  "registry": null,
+  "runtime": {
+    "cpu": {
+      "util": 0
+    },
+    "gpus": [
+      {
+        "memoryUtil": 0,
+        "util": 0
+      }
+    ],
+    "memory": {
+      "util": 0
+    },
+    "ports": [
+      {
+        "ip": "100.64.0.10",
+        "private": 19123,
+        "public": 60008,
+        "type": "http"
+      },
+      {
+        "ip": "203.0.113.10",
+        "private": 22,
+        "public": 22088,
+        "type": "tcp"
+      }
+    ],
+    "uptime": 16
+  },
+  "ssh": {
+    "direct": {
+      "command": "ssh root@203.0.113.10 -p 22088",
+      "host": "203.0.113.10",
+      "port": 22088,
+      "username": "root"
+    },
+    "proxy": {
+      "command": "ssh examplepod0001-00000000@ssh.runpod.io",
+      "host": "ssh.runpod.io",
+      "port": 22,
+      "username": "examplepod0001-00000000"
+    }
+  },
+  "startedAt": "2026-11-28T17:11:01.963Z",
+  "status": "RUNNING",
+  "tags": [],
+  "template": null
+}
