@@ -644,5 +644,48 @@ class ClientTests(helpers.OfflineTestCase):
         self.assertEqual(self.rp.create({"name": "job"}, gpu_ids=["A", "B"]), created)
         self.assert_create_posts(http, 2)
 
+class GpuTypesTests(helpers.OfflineTestCase):
+    def setUp(self):
+        super().setUp()
+        self.rp = runpodkit.RunPod(api_key="rpa_TESTKEY_0123456789")
+
+    def test_secure_cheapest_first_filters_unknown_and_unoffered(self):
+        http = self.mock_http([json_response(load_fixture("gpu_types.json"))])
+        gpus = self.rp.gpu_types()
+        self.assertEqual([g["id"] for g in gpus], ["NVIDIA GeForce RTX 3090", "NVIDIA RTX A5000", "NVIDIA A40"])
+        self.assertEqual(gpus[0]["price"], 0.27)
+        self.assertEqual(gpus[0]["stockStatus"], "Medium")
+        call = http.calls[0]
+        self.assertEqual(call["full_url"], "https://api.runpod.io/graphql")
+        self.assertIn("secureCloud:true", call["body"]["query"])
+        self.assertEqual(call["headers"]["Authorization"], "Bearer rpa_TESTKEY_0123456789")
+
+    def test_community_prices(self):
+        http = self.mock_http([json_response(load_fixture("gpu_types.json"))])
+        gpus = self.rp.gpu_types(secure_cloud=False)
+        self.assertEqual([g["id"] for g in gpus], ["NVIDIA RTX A2000", "NVIDIA RTX A5000", "NVIDIA GeForce RTX 3090"])
+        self.assertIn("secureCloud:false", http.calls[0]["body"]["query"])
+
+    def test_graphql_errors_raise_redacted(self):
+        self.mock_http([json_response({"errors": [{"message": "bad key rpa_TESTKEY_0123456789"}]})])
+        with self.assertRaises(runpodkit.RunPodError) as caught:
+            self.rp.gpu_types()
+        self.assertNotIn("rpa_TESTKEY", str(caught.exception))
+
+    def test_bad_shape_raises(self):
+        self.mock_http([json_response({"data": {}})])
+        with self.assertRaises(runpodkit.RunPodError):
+            self.rp.gpu_types()
+
+    def test_secure_cloud_must_be_bool(self):
+        with self.assertRaises(TypeError):
+            self.rp.gpu_types(secure_cloud="yes")  # type: ignore[arg-type]
+
+    def test_graphql_url_from_env(self):
+        with patch.dict(os.environ, {"RUNPOD_GRAPHQL_URL": "https://example.test/graphql/"}):
+            rp = runpodkit.RunPod(api_key="rpa_TESTKEY_0123456789")
+        self.assertEqual(rp.graphql_url, "https://example.test/graphql")
+
+
 if __name__ == "__main__":
     unittest.main()

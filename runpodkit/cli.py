@@ -139,6 +139,14 @@ def _cmd_volumes(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_gpus(args: argparse.Namespace) -> int:
+    gpus = RunPod().gpu_types(secure_cloud=not args.community)
+    if args.min_vram is not None:
+        gpus = [gpu for gpu in gpus if gpu["memoryInGb"] >= args.min_vram]
+    _emit_json(gpus, True)
+    return 0
+
+
 def _cmd_bash_lib(args: argparse.Namespace) -> int:
     print(Path(__file__).resolve().parent / "lib" / "runpod.sh")   # a path, never a secret
     return 0
@@ -162,6 +170,7 @@ _COMMANDS: dict[str, Callable[[argparse.Namespace], int]] = {
     "delete": _cmd_delete,
     "create": _cmd_create,
     "volumes": _cmd_volumes,
+    "gpus": _cmd_gpus,
     "bash-lib": _cmd_bash_lib,
     "version": _cmd_version,
 }
@@ -188,6 +197,7 @@ def _parser() -> argparse.ArgumentParser:
         "delete": "terminate a pod and print the HTTP status",
         "create": "create a pod from a JSON body and print pod JSON",
         "volumes": "list network volumes as JSON",
+        "gpus": "list GPU types with VRAM, price/hr and stock, cheapest first",
         "bash-lib": "print the path to the Bash library",
         "version": "print the runpodkit version",
     }
@@ -209,6 +219,9 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--timeout", type=float,
                                  default=320 if name == "wait-ssh" else 240,
                                  help="maximum wait in seconds (default: %(default)s)")
+        if name == "gpus":
+            command.add_argument("--community", action="store_true", help="community-cloud prices")
+            command.add_argument("--min-vram", type=float, help="only GPUs with at least this many GB")
         if name == "create":
             command.add_argument("--body", required=True, help="JSON body file or - for stdin")
             command.add_argument("--gpu", action="extend", nargs="+",

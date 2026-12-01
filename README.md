@@ -194,6 +194,7 @@ rp = RunPod()
 | `rp.stop(pod_id)` | POSTs the `stop` action; returns pod dict |
 | `rp.restart(pod_id)` | POSTs the `restart` action; returns pod dict |
 | `rp.terminate(pod_id)` | DELETE HTTP status, normally `204`; returns `404` when already missing |
+| `rp.gpu_types(secure_cloud=True)` | GPU types cheapest first: `id`, `displayName`, `memoryInGb`, `price` ($/GPU-hr for that cloud), `stockStatus`; uses RunPod's GraphQL API (`RUNPOD_GRAPHQL_URL`) |
 | `rp.network_volumes()` | List of network-volume dicts |
 | `rp.wait_status(pod_id, want, timeout=240, poll=6)` | Pod dict when normalized state matches `want`, case insensitive; `{}` for a missing pod when waiting for `NOTFOUND` |
 | `rp.wait_ssh(pod_id, timeout=320, poll=6, tcp_timeout=5)` | `(host, port)` after a fresh GET yields an endpoint that accepts TCP |
@@ -289,6 +290,7 @@ Use either `runpodkit` or `python3 -m runpodkit`. Every subcommand supports `--h
 | `restart ID [--with-env]` | Pod JSON from action response | `0` |
 | `delete ID` | HTTP status, including `404` when already missing; prints other HTTP error codes too; no stdout on transport failure | `0` deleted/missing; `1` other errors |
 | `create --body FILE [--gpu ID ...] [--with-env]` | Created or recovered pod JSON; `FILE` may be `-` for stdin | `0` |
+| `gpus [--community] [--min-vram GB]` | GPU types JSON, cheapest first | `0` |
 | `volumes` | Network-volume JSON array | `0` |
 | `bash-lib` | Absolute path to the Bash library | `0` |
 | `version` | `runpodkit` followed by its version | `0` |

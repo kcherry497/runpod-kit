@@ -144,6 +144,7 @@ class RunPod:
             raise ValueError("base_url must be a non-empty str")
         self._api_key = key
         self.base_url = url.rstrip("/")
+        self.graphql_url = (os.environ.get("RUNPOD_GRAPHQL_URL") or "https://api.runpod.io/graphql").rstrip("/")
         self.timeout = timeout
 
     def __repr__(self) -> str:
@@ -160,11 +161,11 @@ class RunPod:
         )
 
     def _request(self, method: str, path: str,
-                 body: Optional[dict] = None) -> tuple[int, object]:
+                 body: Optional[dict] = None, url: Optional[str] = None) -> tuple[int, object]:
         try:
             data = json.dumps(body).encode("utf-8") if body is not None else None
             request = urllib.request.Request(
-                self.base_url + path, data=data, method=method,
+                url or self.base_url + path, data=data, method=method,
                 headers={
                     "Authorization": "Bearer " + self._api_key,
                     "Content-Type": "application/json",
@@ -287,6 +288,48 @@ class RunPod:
                 return 404
             raise
         return status
+
+    def gpu_types(self, secure_cloud: bool = True) -> list[dict]:
+        """GPU types with VRAM, price per GPU-hour and stock, cheapest first.
+
+        REST v2 has no GPU listing, so this uses RunPod's GraphQL API (same key). Each item:
+        {"id", "displayName", "memoryInGb", "price", "stockStatus", "securePrice",
+        "communityPrice", "secureCloud", "communityCloud"}; "price" is the secure or community
+        price per ``secure_cloud``. Types not offered in that cloud, or without VRAM/price data,
+        are left out.
+        """
+        if not isinstance(secure_cloud, bool):
+            raise TypeError("secure_cloud must be a bool")
+        cloud = "true" if secure_cloud else "false"
+        query = ("query { gpuTypes { id displayName memoryInGb secureCloud communityCloud "
+                 "securePrice communityPrice lowestPrice(input:{gpuCount:1, secureCloud:%s}) "
+                 "{ uninterruptablePrice stockStatus } } }" % cloud)
+        status, data = self._request("POST", "/graphql", {"query": query}, url=self.graphql_url)
+        if isinstance(data, dict) and data.get("errors"):
+            raise RunPodError(self._redact(f"POST /graphql → HTTP {status}: {str(data['errors'])[:200]}"),
+                              status=status, body=self._redact(repr(data)))
+        items = ((data.get("data") or {}).get("gpuTypes") if isinstance(data, dict) else None)
+        if not isinstance(items, list):
+            raise self._shape_error("POST", "/graphql", status, data, "data.gpuTypes list")
+        price_key, offer_key = ("securePrice", "secureCloud") if secure_cloud else ("communityPrice", "communityCloud")
+        result = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            memory, price = item.get("memoryInGb"), item.get(price_key)
+            if (not isinstance(item.get("id"), str) or item["id"] == "unknown" or not item.get(offer_key)
+                    or isinstance(memory, bool) or not isinstance(memory, (int, float)) or memory <= 0
+                    or isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0):
+                continue
+            lowest = item.get("lowestPrice") if isinstance(item.get("lowestPrice"), dict) else {}
+            result.append({
+                "id": item["id"], "displayName": item.get("displayName") or item["id"],
+                "memoryInGb": memory, "price": price, "stockStatus": lowest.get("stockStatus"),
+                "securePrice": item.get("securePrice"), "communityPrice": item.get("communityPrice"),
+                "secureCloud": bool(item.get("secureCloud")), "communityCloud": bool(item.get("communityCloud")),
+            })
+        result.sort(key=lambda gpu: (gpu["price"], -gpu["memoryInGb"], gpu["id"]))
+        return result
 
     def network_volumes(self) -> list[dict]:
         status, data = self._request("GET", "/network-volumes")

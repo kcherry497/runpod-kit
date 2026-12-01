@@ -1,0 +1,68 @@
+{
+  "data": {
+    "gpuTypes": [
+      {
+        "id": "NVIDIA RTX A5000",
+        "displayName": "RTX A5000",
+        "memoryInGb": 24,
+        "secureCloud": true,
+        "communityCloud": true,
+        "securePrice": 0.27,
+        "communityPrice": 0.16,
+        "lowestPrice": {
+          "uninterruptablePrice": 0.27,
+          "stockStatus": "Low"
+        }
+      },
+      {
+        "id": "NVIDIA RTX A2000",
+        "displayName": "RTX A2000",
+        "memoryInGb": 6,
+        "secureCloud": false,
+        "communityCloud": true,
+        "securePrice": null,
+        "communityPrice": 0.12,
+        "lowestPrice": {
+          "uninterruptablePrice": null,
+          "stockStatus": null
+        }
+      },
+      {
+        "id": "NVIDIA A40",
+        "displayName": "A40",
+        "memoryInGb": 48,
+        "secureCloud": true,
+        "communityCloud": false,
+        "securePrice": 0.35,
+        "communityPrice": null,
+        "lowestPrice": {
+          "uninterruptablePrice": 0.35,
+          "stockStatus": "High"
+        }
+      },
+      {
+        "id": "NVIDIA GeForce RTX 3090",
+        "displayName": "RTX 3090",
+        "memoryInGb": 24,
+        "secureCloud": true,
+        "communityCloud": true,
+        "securePrice": 0.27,
+        "communityPrice": 0.22,
+        "lowestPrice": {
+          "uninterruptablePrice": 0.27,
+          "stockStatus": "Medium"
+        }
+      },
+      {
+        "id": "unknown",
+        "displayName": "unknown",
+        "memoryInGb": 0,
+        "secureCloud": false,
+        "communityCloud": false,
+        "securePrice": null,
+        "communityPrice": null,
+        "lowestPrice": null
+      }
+    ]
+  }
+}

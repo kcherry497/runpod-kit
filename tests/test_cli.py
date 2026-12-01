@@ -481,6 +481,14 @@ class CliTests(helpers.OfflineTestCase):
             client.assert_not_called()
         self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
 
+    def test_gpus_and_min_vram(self) -> None:
+        self.mock_http([json_response(load_fixture("gpu_types.json"))] * 2)
+        code, out, err = self.invoke(["gpus"])
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([g["id"] for g in json.loads(out)], ["NVIDIA GeForce RTX 3090", "NVIDIA RTX A5000", "NVIDIA A40"])
+        code, out, _ = self.invoke(["gpus", "--min-vram", "40"])
+        self.assertEqual([g["id"] for g in json.loads(out)], ["NVIDIA A40"])
+
     def test_version_flag(self) -> None:
         with patch.dict(os.environ, {}, clear=True), patch.object(cli, "RunPod") as client:
             self.assertEqual(self.invoke(["--version"]), (0, f"runpodkit {__version__}\n", ""))

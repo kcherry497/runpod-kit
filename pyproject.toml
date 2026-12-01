@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "runpodkit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Dependency-free RunPod REST v2 pod control for Python, Bash and the command line"
 readme = "README.md"
 license = "MIT"

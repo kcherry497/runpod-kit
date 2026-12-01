@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+- `RunPod.gpu_types(secure_cloud=True)` and `runpodkit gpus [--community] [--min-vram GB]`: GPU types with VRAM, price per GPU-hour and stock, cheapest first (RunPod's GraphQL API; REST v2 has no GPU listing). `RUNPOD_GRAPHQL_URL` overrides the endpoint.
+
 - Published on PyPI: `pipx install runpodkit` / `pip install runpodkit` (released automatically from GitHub releases via Trusted Publishing).
 
 ## [0.2.0] - 2026-12-01
@@ -28,7 +32,8 @@ First public release.
 
 - Initial release: `RunPod` client for REST v2 (list, get, find, start, stop, restart, terminate, network volumes, create with guarded GPU fallback, `wait_status`, `wait_ssh` with a TCP check), pure helpers (`pod_state`, `ssh_endpoint`, `to_v1`), the `runpodkit` CLI, the Bash library, and `install.sh`.
 
-[Unreleased]: https://github.com/kcherry497/runpod-kit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/kcherry497/runpod-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/kcherry497/runpod-kit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kcherry497/runpod-kit/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kcherry497/runpod-kit/blob/main/CHANGELOG.md#011---2026-11-29
 [0.1.0]: https://github.com/kcherry497/runpod-kit/blob/main/CHANGELOG.md#010---2026-11-29
