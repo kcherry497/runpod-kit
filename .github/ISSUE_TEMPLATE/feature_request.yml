@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an addition or change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or CLI
+      description: Keep in mind the toolkit stays standard-library only and Bash 3.2 compatible.
