@@ -481,6 +481,18 @@ class CliTests(helpers.OfflineTestCase):
             client.assert_not_called()
         self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
 
+    def test_version_flag(self) -> None:
+        with patch.dict(os.environ, {}, clear=True), patch.object(cli, "RunPod") as client:
+            self.assertEqual(self.invoke(["--version"]), (0, f"runpodkit {__version__}\n", ""))
+            client.assert_not_called()
+
+    def test_short_placeholder_key_does_not_mangle_output(self) -> None:
+        with patch.dict(os.environ, {"RUNPOD_API_KEY": "k"}, clear=True):
+            code, stdout, stderr = self.invoke(["bash-lib"])
+            self.assertEqual((code, stderr), (0, ""))
+            self.assertTrue(stdout.strip().endswith("runpodkit/lib/runpod.sh"), stdout)
+            self.assertNotIn("[REDACTED]", stdout)
+
     def test_key_never_in_http_error_output(self) -> None:
         http = self.mock_http([http_error(401, {"title": self.KEY, "detail": "invalid " + self.KEY})])
         self.assertIn("[REDACTED]", self.assert_error(self.invoke(["get", "p"])))

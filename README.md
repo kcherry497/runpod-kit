@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/kcherry497/runpod-kit/actions/workflows/ci.yml"><img src="https://github.com/kcherry497/runpod-kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/kcherry497/runpod-kit/releases"><img src="https://img.shields.io/github/v/release/kcherry497/runpod-kit?sort=semver" alt="Release"></a>
-  <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.13-3776AB?logo=python&logoColor=white" alt="Python 3.9 to 3.13">
+  <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.15-3776AB?logo=python&logoColor=white" alt="Python 3.9 to 3.15">
   <img src="https://img.shields.io/badge/bash-3.2%2B-4EAA25?logo=gnubash&logoColor=white" alt="Bash 3.2+">
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero dependencies">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
@@ -42,7 +42,7 @@ Two things bit us in production. This toolkit handles both for you.
 ## Quick start
 
 ```bash
-pip install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
+pipx install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"    # or pip inside a venv; see Install
 export RUNPOD_API_KEY=...        # or let an AI agent use it safely: see "Setting your API key"
 ```
 
@@ -79,12 +79,20 @@ read -r host port < <(rp_wait_ssh "$POD_ID" 320) && ssh -p "$port" "root@$host"
 
 ## Install
 
-With pip (no dependencies):
+As a command-line tool, with [pipx](https://pipx.pypa.io/) (no dependencies):
 
 ```bash
-pip install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
-runpodkit version
+pipx install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
+runpodkit --version
 ```
+
+As a library in your project, inside its virtual environment:
+
+```bash
+python3 -m pip install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
+```
+
+Plain `pip install` into a system Python is refused on Ubuntu 23.04+, Debian 12+ and Homebrew Python (PEP 668); use pipx, a venv, or `install.sh` below.
 
 Or keep a clone and link it into one or more interpreters without pip:
 
@@ -178,7 +186,7 @@ rp = RunPod()
 | --- | --- |
 | `rp.list_pods()` | List of pod dicts across all cursor pages, including terminated pods |
 | `rp.get_pod(pod_id)` | Pod dict, or `None` on HTTP 404 |
-| `rp.find_pod(name, include_terminated=False)` | First exact-name, non-terminated match in API order; otherwise `None`. With `include_terminated=True`, falls back to the first terminated match |
+| `rp.find_pod(name, include_terminated=False, exclude_ids=())` | First exact-name, non-terminated match in API order, skipping IDs in `exclude_ids`; otherwise `None`. With `include_terminated=True`, falls back to the first terminated match |
 | `rp.start(pod_id)` | POSTs the `start` action; returns pod dict |
 | `rp.stop(pod_id)` | POSTs the `stop` action; returns pod dict |
 | `rp.restart(pod_id)` | POSTs the `restart` action; returns pod dict |
@@ -186,7 +194,7 @@ rp = RunPod()
 | `rp.network_volumes()` | List of network-volume dicts |
 | `rp.wait_status(pod_id, want, timeout=240, poll=6)` | Pod dict when normalized state matches `want`, case insensitive; `{}` for a missing pod when waiting for `NOTFOUND` |
 | `rp.wait_ssh(pod_id, timeout=320, poll=6, tcp_timeout=5)` | `(host, port)` after a fresh GET yields an endpoint that accepts TCP |
-| `rp.create(body, gpu_ids=["NVIDIA RTX A5000", "NVIDIA A40"])` | Created or recovered pod dict, trying GPU IDs in order under the rules below |
+| `rp.create(body, gpu_ids=None)` | Created or recovered pod dict. With a list such as `gpu_ids=["NVIDIA RTX A5000", "NVIDIA A40"]`, tries the GPU types in order under the rules below |
 
 Wait durations are seconds. Timeouts, polling intervals, and TCP timeouts must be finite positive numbers. Both wait methods tolerate transport errors, HTTP 429, and HTTP 5xx while polling; other HTTP errors propagate. Deadline expiry raises `RunPodTimeoutError`. `wait_ssh` checks TCP reachability, not SSH authentication.
 
@@ -221,10 +229,10 @@ subprocess.run(["ssh", "-p", str(port), f"root@{host}"], check=True)
 
 1. `body` must be a dict with a non-empty string `name`. If supplied, `gpu_ids` must be a non-empty list of distinct, non-empty strings. Invalid inputs raise `ValueError`. The body is deep-copied; the caller's object is never changed.
 2. Without `gpu_ids`, there is one attempt with the body unchanged. With GPU IDs, each attempt replaces `gpu` with `{"id": gpu_id, "count": count}`. Count comes from the original `gpu["count"]` when present in a dict, otherwise defaults to `1`.
-3. Before every attempt after the first, `find_pod(name)` checks for an existing non-terminated pod. If found, it is returned without another POST. If the lookup fails, its error propagates and no POST follows. There is no name lookup before the first attempt.
+3. Before every attempt after the first, `find_pod(name)` checks for an existing non-terminated pod. If found, it is returned without another POST. If the lookup fails, its error propagates and no POST follows. No existing pod is ever *returned* before the first attempt; the only call before it is the ID snapshot described in rule 6.
 4. A successful POST must return a dict with a non-empty string `id`. A malformed success response, including invalid JSON, triggers recovery by name because a pod may already have been created; it never triggers another POST.
 5. Only HTTP 4xx errors other than `401`, `403`, and `429` allow fallback to the next GPU. Those three codes raise immediately without fallback or recovery lookup.
-6. A transport error, HTTP 5xx, or another uncertain POST result triggers `find_pod(name)`. A found pod is returned. If absent, a `RunPodError` preserving the original status/body reports `create outcome UNKNOWN` and warns that a pod may still appear and bill. If recovery lookup itself fails, the original POST error is raised with the lookup error as its cause. Recovery never re-POSTs; check `runpodkit list` before manually retrying. Before its first POST, `create` snapshots the IDs of pods already carrying that name; the retry guard and the recovery only ever return a pod **not** in that snapshot, so an older same-name husk is never mistaken for the new (billing) pod. A failed snapshot raises before any POST.
+6. A transport error, HTTP 5xx, or another uncertain POST result triggers `find_pod(name)`. A found pod is returned. If absent, a `RunPodError` preserving the original status/body reports `create outcome UNKNOWN` and warns that a pod may still appear and bill. If the recovery lookup itself fails, the error still reports `create outcome UNKNOWN` (keeping the original POST status/body, with the lookup error as its cause), because a pod may exist even though it could not be checked. Recovery never re-POSTs; check `runpodkit list` before manually retrying. Before its first POST, `create` snapshots the IDs of pods already carrying that name; the retry guard and the recovery only ever return a pod **not** in that snapshot, so an older same-name husk is never mistaken for the new (billing) pod. A failed snapshot raises before any POST.
 7. If every GPU attempt is refused by an eligible 4xx, the last refusal error is raised.
 
 ## Bash usage
@@ -246,7 +254,7 @@ fi
 
 | Function | Standard output | Return code |
 | --- | --- | --- |
-| `rp_get ID` | Pod JSON; missing pod prints `{"detail": "pod not found"}` | `0` for found or missing; `1` for other CLI failures; `2` for missing/empty ID |
+| `rp_get ID` | Pod JSON; a missing pod prints a JSON object whose `detail` is `"pod not found"` | `0` for found or missing; `1` for other CLI failures; `2` for missing/empty ID |
 | `rp_state` | Reads pod JSON from stdin; prints one state word, or `NOTFOUND` if the CLI fails or is silent | Always `0` |
 | `rp_ssh` | Reads pod JSON from stdin; prints `ip port` and newline, or nothing if unavailable or the CLI fails | Always `0` |
 | `rp_action ID start\|stop\|restart` | CLI pod JSON | CLI status unchanged; `2` for missing/empty arguments or an invalid action |
@@ -268,7 +276,7 @@ Use either `runpodkit` or `python3 -m runpodkit`. Every subcommand supports `--h
 | Subcommand and arguments | Standard output | Command-specific exit codes |
 | --- | --- | --- |
 | `list [--all] [--with-env]` | JSON array; hides `TERMINATED` unless `--all` | `0` |
-| `get ID [--with-env]` | Pod JSON; `{"detail": "pod not found"}` on 404 | `0` found; `3` missing |
+| `get ID [--with-env]` | Pod JSON; on 404, a JSON object whose `detail` is `"pod not found"` | `0` found; `3` missing |
 | `state ID` or `state -` | State word; `NOTFOUND` for a missing pod or invalid/empty stdin JSON | `0`, including `NOTFOUND` |
 | `ssh ID` or `ssh -` | `ip port` and newline, or nothing when unavailable | `0` endpoint; `1` unavailable |
 | `wait-ssh ID [--timeout N]` | Reachable `ip port`; default `320` seconds | `0` ready; `3` timeout |

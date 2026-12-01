@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
           # Python 3.9 is end-of-life and has no build for ubuntu-latest (26.04)
           - os: ubuntu-24.04
@@ -51,8 +51,15 @@ jobs:
       - name: Build Bash 3.2.57
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq bison
-          curl -sSfL https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz -o /tmp/bash.tgz
+          # ftp.gnu.org is often unreachable from CI; try GNU mirrors first. The sha256 pins the file.
+          for url in https://ftpmirror.gnu.org/bash/bash-3.2.57.tar.gz \
+                     https://mirrors.kernel.org/gnu/bash/bash-3.2.57.tar.gz \
+                     https://mirrors.ocf.berkeley.edu/gnu/bash/bash-3.2.57.tar.gz \
+                     https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz; do
+            curl -sSfL --retry 3 --retry-all-errors --connect-timeout 20 "$url" -o /tmp/bash.tgz && break
+          done
           echo "${BASH32_SHA256}  /tmp/bash.tgz" | sha256sum -c -
           tar -xzf /tmp/bash.tgz -C /tmp
           cd /tmp/bash-3.2.57

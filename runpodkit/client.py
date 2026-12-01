@@ -300,7 +300,14 @@ class RunPod:
             # only a pod that did NOT exist before this create() can be ours
             existing = self.find_pod(name, exclude_ids=preexisting)
         except Exception as lookup_error:
-            raise error from lookup_error
+            # The POST outcome is unknown AND we could not look: say so plainly, never retry.
+            raise RunPodError(
+                self._redact(
+                    f"{error} — create outcome UNKNOWN (recovery lookup failed: {lookup_error}); "
+                    f"a pod named {name!r} may exist and bill; check `runpodkit list` before retrying"
+                ),
+                status=error.status, body=error.body,
+            ) from lookup_error
         if existing:
             return existing
         # Not visible (yet). The POST outcome is unknown, so never re-POST; say so.

@@ -12,7 +12,8 @@ from . import RunPod, RunPodError, RunPodTimeoutError, __version__, pod_state, s
 
 def _redact(text: str) -> str:
     key = os.environ.get("RUNPOD_API_KEY")
-    return text.replace(key, "[REDACTED]") if key else text
+    # Real keys are long; redacting a short placeholder (e.g. "k") would mangle ordinary output.
+    return text.replace(key, "[REDACTED]") if key and len(key) >= 8 else text
 
 
 def _error(message: object) -> None:
@@ -139,7 +140,7 @@ def _cmd_volumes(args: argparse.Namespace) -> int:
 
 
 def _cmd_bash_lib(args: argparse.Namespace) -> int:
-    print(_redact(str(Path(__file__).resolve().parent / "lib" / "runpod.sh")))
+    print(Path(__file__).resolve().parent / "lib" / "runpod.sh")   # a path, never a secret
     return 0
 
 
@@ -172,6 +173,7 @@ def _parser() -> argparse.ArgumentParser:
         description=("Manage RunPod pods using RUNPOD_API_KEY and RUNPOD_API_URL. "
                      "Exit codes: 0 ok, 1 error, 2 usage, 3 not found / timeout."),
     )
+    parser.add_argument("--version", action="version", version=f"runpodkit {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     help_by_command = {
         "list": "list pods (TERMINATED hidden unless --all)",

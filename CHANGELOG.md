@@ -2,16 +2,19 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
 ## [0.2.0] - 2026-12-01
 
 First public release.
 
-- MIT license, packaging metadata, and GitHub Actions CI: Python 3.9-3.13 on Linux, shell tests under a source-built GNU Bash 3.2.57, and a separate macOS workflow.
+- MIT license, packaging metadata, and GitHub Actions CI: Python 3.9-3.15 on Linux, shell tests under a source-built GNU Bash 3.2.57, and a separate macOS workflow.
 - README rewritten for general use: quick start, pip install from GitHub, `install.sh` for shared clones, vendored-copy recipe.
 - README: "Setting your API key" covers a plain environment variable or [cred-broker](https://github.com/kcherry497/cred-broker) for AI coding agents.
 - Contributing guide, security policy, issue and pull-request templates, Dependabot for Actions.
 - Test fixtures anonymized (documentation IP ranges, placeholder pod ID).
-- No change to client, CLI, or Bash library behavior.
+- `create`: if the recovery lookup after an uncertain POST also fails, the error now still says `create outcome UNKNOWN` instead of surfacing only the POST error, so it is never mistaken for a safe-to-retry failure.
+- CLI: `runpodkit --version`; `bash-lib` output is never redacted, and placeholder keys shorter than 8 characters are not redacted (they mangled ordinary output).
 
 ## [0.1.1] - 2026-11-29
 
@@ -21,3 +24,8 @@ First public release.
 ## [0.1.0] - 2026-11-29
 
 - Initial release: `RunPod` client for REST v2 (list, get, find, start, stop, restart, terminate, network volumes, create with guarded GPU fallback, `wait_status`, `wait_ssh` with a TCP check), pure helpers (`pod_state`, `ssh_endpoint`, `to_v1`), the `runpodkit` CLI, the Bash library, and `install.sh`.
+
+[Unreleased]: https://github.com/kcherry497/runpod-kit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kcherry497/runpod-kit/releases/tag/v0.2.0
+[0.1.1]: https://github.com/kcherry497/runpod-kit/blob/main/CHANGELOG.md#011---2026-11-29
+[0.1.0]: https://github.com/kcherry497/runpod-kit/blob/main/CHANGELOG.md#010---2026-11-29
