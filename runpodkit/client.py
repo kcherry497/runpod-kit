@@ -188,6 +188,8 @@ class RunPod:
             except Exception:
                 # An unreadable HTTP error still has a meaningful status/reason.
                 text = ""
+            finally:
+                error.close()   # release the connection (Python 3.14+ warns on leaks)
             raise RunPodError(
                 self._redact(_error_message(method, path, error.code, text, error.reason)),
                 status=error.code, body=self._redact(text),

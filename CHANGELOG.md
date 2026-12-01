@@ -14,6 +14,7 @@ First public release.
 - Contributing guide, security policy, issue and pull-request templates, Dependabot for Actions.
 - Test fixtures anonymized (documentation IP ranges, placeholder pod ID).
 - `create`: if the recovery lookup after an uncertain POST also fails, the error now still says `create outcome UNKNOWN` instead of surfacing only the POST error, so it is never mistaken for a safe-to-retry failure.
+- Client closes HTTP error responses after reading them (Python 3.14+ warned about the leak).
 - CLI: `runpodkit --version`; `bash-lib` output is never redacted, and placeholder keys shorter than 8 characters are not redacted (they mangled ordinary output).
 
 ## [0.1.1] - 2026-11-29

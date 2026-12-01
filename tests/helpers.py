@@ -116,6 +116,11 @@ class OfflineTestCase(unittest.TestCase):
             self.addCleanup(guard.stop)
 
     def mock_http(self, outcomes: list[object]) -> FakeUrlopen:
+        # Close any HTTPError the client never consumed, so Python 3.14+ doesn't emit a
+        # ResourceWarning later (onto whatever stderr a CLI test happens to be capturing).
+        for outcome in outcomes:
+            if isinstance(outcome, urllib.error.HTTPError):
+                self.addCleanup(outcome.close)
         fake = FakeUrlopen(outcomes)
         mocked = patch("runpodkit.client.urllib.request.urlopen", fake)
         mocked.start()
