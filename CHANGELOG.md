@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 First public release.
 
-- MIT license, packaging metadata, and GitHub Actions CI (Python 3.9-3.13, Linux and macOS with Bash 3.2).
+- MIT license, packaging metadata, and GitHub Actions CI: Python 3.9-3.13 on Linux, shell tests under a source-built GNU Bash 3.2.57, and a separate macOS workflow.
 - README rewritten for general use: quick start, pip install from GitHub, `install.sh` for shared clones, vendored-copy recipe.
 - README: "Setting your API key" covers a plain environment variable or [cred-broker](https://github.com/kcherry497/cred-broker) for AI coding agents.
 - Contributing guide, security policy, issue and pull-request templates, Dependabot for Actions.

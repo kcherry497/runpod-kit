@@ -335,7 +335,7 @@ Without this variable, the shell tests use `bash` from `PATH` and are skipped on
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the runtime standard-library only, keep Bash 3.2 compatibility, and add an offline test for any behavior change. CI runs the suite on Python 3.9 through 3.13 on Linux and macOS.
+Issues and pull requests are welcome. Keep the runtime standard-library only, keep Bash 3.2 compatibility, and add an offline test for any behavior change. CI runs the suite on Python 3.9 through 3.13, the shell tests under a source-built GNU Bash 3.2.57, and a separate real-macOS job.
 
 ## License
 

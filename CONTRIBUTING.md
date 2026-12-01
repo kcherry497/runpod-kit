@@ -29,7 +29,7 @@ RUNPODKIT_TEST_BASHES=/path/to/bash3.2:/bin/bash python3 -m unittest discover -s
 1. Open an issue first for anything larger than a small fix.
 2. Keep each PR focused, with tests.
 3. Add a line under an "Unreleased" heading in `CHANGELOG.md`.
-4. CI must pass on every Python version and on macOS.
+4. CI must pass on every Python version and under Bash 3.2.57. The separate macOS workflow should pass too; it can lag when GitHub's macOS runners are busy.
 
 ## Reporting RunPod API changes
 

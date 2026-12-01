@@ -16,15 +16,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
-        exclude:
-          # Python 3.9 is end-of-life: no build for ubuntu-latest (26.04) or Apple-silicon macOS
-          - os: ubuntu-latest
-            python: "3.9"
-          - os: macos-latest
-            python: "3.9"
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
         include:
+          # Python 3.9 is end-of-life and has no build for ubuntu-latest (26.04)
           - os: ubuntu-24.04
             python: "3.9"
     steps:
@@ -34,11 +29,44 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Unit tests (offline)
         run: python -m unittest discover -s tests -v
-      - name: Bash 3.2 tests (macOS system bash)
-        if: runner.os == 'macOS'
-        env:
-          RUNPODKIT_TEST_BASHES: /bin/bash
-        run: python -m unittest tests.test_bash tests.test_install -v
+
+  bash32:
+    # The Bash library must keep working on Bash 3.2 (the macOS system shell).
+    # Build GNU Bash 3.2.57 on Linux so this runs on fast, always-available runners.
+    name: bash 3.2.57 / ubuntu-latest
+    runs-on: ubuntu-latest
+    env:
+      BASH32_SHA256: 3fa9daf85ebf35068f090ce51283ddeeb3c75eb5bc70b1a4a7cb05868bfe06a4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Restore Bash 3.2.57 build
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/bash32
+          key: bash-3.2.57-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Build Bash 3.2.57
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y -qq bison
+          curl -sSfL https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz -o /tmp/bash.tgz
+          echo "${BASH32_SHA256}  /tmp/bash.tgz" | sha256sum -c -
+          tar -xzf /tmp/bash.tgz -C /tmp
+          cd /tmp/bash-3.2.57
+          # The shipped parser (y.tab.c) is stale against patched parse.y: regenerate it with bison.
+          rm -f y.tab.c y.tab.h
+          CFLAGS="-O1 -std=gnu89 -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types" \
+            ./configure --without-bash-malloc --disable-nls --prefix="$HOME/bash32" >/dev/null
+          make -j"$(nproc)" YACC="bison -y" >/dev/null
+          make install >/dev/null
+      - run: ~/bash32/bin/bash --version | head -1
+      - name: Shell tests under Bash 3.2.57 and the system Bash
+        run: |
+          RUNPODKIT_TEST_BASHES="$HOME/bash32/bin/bash:/bin/bash" \
+            python -m unittest tests.test_bash tests.test_install -v
 
   build:
     runs-on: ubuntu-latest

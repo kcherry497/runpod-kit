@@ -1,0 +1,33 @@
+name: macOS
+
+# One real-macOS job, kept separate from CI so GitHub's macOS runner capacity
+# never holds up the main build. Bash 3.2 itself is covered in CI on Linux.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"   # weekly, Monday 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: py3.12 / macos-latest (system Bash 3.2)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Unit tests (offline)
+        run: python -m unittest discover -s tests -v
+      - name: Shell tests under the macOS system Bash
+        env:
+          RUNPODKIT_TEST_BASHES: /bin/bash
+        run: |
+          /bin/bash --version | head -1
+          python -m unittest tests.test_bash tests.test_install -v
