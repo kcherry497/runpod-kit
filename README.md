@@ -14,6 +14,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#install">Install</a> ·
+  <a href="#setting-your-api-key">API key</a> ·
   <a href="#python-usage">Python</a> ·
   <a href="#bash-usage">Bash</a> ·
   <a href="#cli-reference">CLI</a> ·
@@ -42,7 +43,7 @@ Two things bit us in production. This toolkit handles both for you.
 
 ```bash
 pip install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
-export RUNPOD_API_KEY=...        # from the RunPod console; never pass it on a command line
+export RUNPOD_API_KEY=...        # or let an AI agent use it safely: see "Setting your API key"
 ```
 
 **Python**
@@ -102,11 +103,38 @@ Two things follow from the `.pth` approach, which make it handy when several pro
 - **Updating is `git pull`** in the clone. Every importer and every bash script picks the new code up immediately.
 - **Rollback** is `git checkout <tag>`.
 
-Set your API key in the environment before use:
+### Setting your API key
+
+runpodkit reads the key from `RUNPOD_API_KEY` and nowhere else: there is no key flag, so it never lands in argv or shell history. Pick whichever way of supplying it fits.
+
+**Option 1: an environment variable.** Simplest, for your own shell or a service unit:
 
 ```bash
-export RUNPOD_API_KEY=...   # never pass it on a command line
+export RUNPOD_API_KEY=...        # from the RunPod console (Settings → API Keys)
+runpodkit list
 ```
+
+**Option 2: [cred-broker](https://github.com/kcherry497/cred-broker), when an AI coding agent drives runpodkit.** The key stays encrypted in `pass`, and the agent works with the name `runpod` only. `cred exec` decrypts the key into `RUNPOD_API_KEY` for that one command, filters it out of the command's output, and logs the call. Add an entry to `~/.config/cred-broker/manifest.yaml`:
+
+```yaml
+runpod:
+  describes: RunPod API key (list/start/stop/create/terminate pods)
+  pass_path: agent/runpod
+  env: RUNPOD_API_KEY
+  risk: high
+  note: create starts billing; terminate deletes the pod and its disk.
+```
+
+Store the key once, in your own terminal (`! cred set runpod` inside Claude Code), then wrap any runpodkit call:
+
+```bash
+cred set runpod                                          # prompts; the value never passes through the agent
+cred exec runpod -- runpodkit list
+cred exec runpod -- python3 my_pod_script.py             # Python API: RunPod() picks the key up from the env
+cred exec runpod -- bash -c '. "$(runpodkit bash-lib)"; rp_wait_ssh "$1" 320' _ "$POD_ID"
+```
+
+A RunPod key can start billing pods, so give the agent a key of its own where you can, and mark it `risk: high` as above. See cred-broker's [threat model](https://github.com/kcherry497/cred-broker#threat-model) for what it does and does not protect against.
 
 ### Where `runpodkit.pth` goes
 

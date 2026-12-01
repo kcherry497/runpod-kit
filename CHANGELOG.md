@@ -8,6 +8,7 @@ First public release.
 
 - MIT license, packaging metadata, and GitHub Actions CI (Python 3.9-3.13, Linux and macOS with Bash 3.2).
 - README rewritten for general use: quick start, pip install from GitHub, `install.sh` for shared clones, vendored-copy recipe.
+- README: "Setting your API key" covers a plain environment variable or [cred-broker](https://github.com/kcherry497/cred-broker) for AI coding agents.
 - Contributing guide, security policy, issue and pull-request templates, Dependabot for Actions.
 - Test fixtures anonymized (documentation IP ranges, placeholder pod ID).
 - No change to client, CLI, or Bash library behavior.
