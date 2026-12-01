@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/kcherry497/runpod-kit/actions/workflows/ci.yml"><img src="https://github.com/kcherry497/runpod-kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/runpodkit/"><img src="https://img.shields.io/pypi/v/runpodkit?logo=pypi&logoColor=white" alt="PyPI"></a>
   <a href="https://github.com/kcherry497/runpod-kit/releases"><img src="https://img.shields.io/github/v/release/kcherry497/runpod-kit?sort=semver" alt="Release"></a>
   <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.15-3776AB?logo=python&logoColor=white" alt="Python 3.9 to 3.15">
   <img src="https://img.shields.io/badge/bash-3.2%2B-4EAA25?logo=gnubash&logoColor=white" alt="Bash 3.2+">
@@ -42,7 +43,7 @@ Two things bit us in production. This toolkit handles both for you.
 ## Quick start
 
 ```bash
-pipx install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"    # or pip inside a venv; see Install
+pipx install runpodkit           # or: python3 -m pip install runpodkit (inside a venv)
 export RUNPOD_API_KEY=...        # or let an AI agent use it safely: see "Setting your API key"
 ```
 
@@ -79,18 +80,20 @@ read -r host port < <(rp_wait_ssh "$POD_ID" 320) && ssh -p "$port" "root@$host"
 
 ## Install
 
-As a command-line tool, with [pipx](https://pipx.pypa.io/) (no dependencies):
+From [PyPI](https://pypi.org/project/runpodkit/), with no dependencies. As a command-line tool, with [pipx](https://pipx.pypa.io/):
 
 ```bash
-pipx install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
+pipx install runpodkit
 runpodkit --version
 ```
 
 As a library in your project, inside its virtual environment:
 
 ```bash
-python3 -m pip install "git+https://github.com/kcherry497/runpod-kit.git@v0.2.0"
+python3 -m pip install runpodkit
 ```
+
+To run unreleased changes from `main`: `pipx install "git+https://github.com/kcherry497/runpod-kit.git"`.
 
 Plain `pip install` into a system Python is refused on Ubuntu 23.04+, Debian 12+ and Homebrew Python (PEP 668); use pipx, a venv, or `install.sh` below.
 

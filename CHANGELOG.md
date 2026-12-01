@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+- Published on PyPI: `pipx install runpodkit` / `pip install runpodkit` (released automatically from GitHub releases via Trusted Publishing).
+
 ## [0.2.0] - 2026-12-01
 
 First public release.
