@@ -2,9 +2,8 @@ name: macOS
 
 # One real-macOS job, kept separate from CI so GitHub's macOS runner capacity
 # never holds up the main build. Bash 3.2 itself is covered in CI on Linux.
+# Not run on every push: queued-then-cancelled macOS jobs would mark main's commits failed.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
