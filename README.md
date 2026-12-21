@@ -30,6 +30,24 @@ A small, dependency-free toolkit for controlling [RunPod](https://www.runpod.io/
 
 It targets the RunPod REST v2 API (`https://api.runpod.io/v2`). The v1 API at `rest.runpod.io` is retired; `to_v1()` adds v1-shaped fields for code that still expects them.
 
+## Deploy a private Ollama Pod
+
+To deploy Ollama privately, use the [LLM Starter Pod template](https://console.runpod.io/deploy?template=54tgtc07m6). With the CLI, use the template ID in your create body. The following command **starts a billable Pod**. Set `TS_AUTHKEY` in your environment to a short-lived, single-use key for your own tailnet first.
+
+```bash
+(
+  set -euo pipefail
+  : "${TS_AUTHKEY:?Set your Tailscale key first}"
+  export TS_AUTHKEY
+  jq -n --arg name "private-ollama-$(date +%s)" \
+    '{name:$name, templateId:"54tgtc07m6", cloud:"SECURE", ports:[],
+      env:{TS_AUTHKEY:env.TS_AUTHKEY, OLLAMA_MODEL:"qwen2.5:0.5b"}}' |
+    runpodkit create --body - --gpu "NVIDIA RTX A5000"
+)
+```
+
+Follow the [connection and cleanup instructions](https://github.com/kcherry497/runpod-llm-starter/blob/main/image/TEMPLATE.md). Eligible use of this template can earn its maintainer [RunPod creator credits](https://docs.runpod.io/accounts-billing/referrals).
+
 ## Why another client?
 
 Two things bit us in production. This toolkit handles both for you.
